@@ -3,6 +3,10 @@
 # X11:     Cinnamon, GNOME, MATE, KDE, XFCE
 # Wayland: Hyprland (hypridle), Sway (swayidle), GNOME Wayland
 
+# No `set -e`: most commands here are best-effort probes of desktop environments that may be
+# missing (gsettings schemas, dbus-send, xset, pkill with no match) and their failure is expected.
+set -uo pipefail
+
 PIDFILE="/tmp/scrv-inhibit.pid"
 INTERVAL=20
 VERSION="1.5.1"
@@ -94,7 +98,8 @@ poke                           # okamžitě resetovat idle timery
     # orphaned instead of stopped (see the pkill safety net below the
     # PIDFILE branch above).
     trap '' HUP
-    trap 'kill "$inhpid" 2>/dev/null; exit 0' TERM
+    inhpid=""
+    trap '[ -n "$inhpid" ] && kill "$inhpid" 2>/dev/null; exit 0' TERM
 
     # systemd-inhibit: inhibit na úrovni logind – funguje nezávisle na DE,
     # respektují ho GNOME, KDE, XFCE i další; funguje i na Waylandu
